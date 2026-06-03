@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Финансовая диагностика — Светлана Боронцоева</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#1D9E75;--green-light:#E1F5EE;--green-dark:#085041;--red:#E24B4A;--red-light:#FCEBEB;--red-dark:#791F1F;--amber:#EF9F27;--amber-light:#FAEEDA;--bg:#f8f7f4;--card:#fff;--border:#e8e6e0;--text:#1a1a1a;--muted:#888}
+body{font-family:'Golos Text',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px 60px}
+.container{max-width:680px;margin:0 auto}
+.logo-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.logo{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;color:var(--green)}
+.logo-sub{font-size:12px;color:var(--muted)}
+h1{font-family:'Unbounded',sans-serif;font-size:clamp(22px,5vw,32px);font-weight:900;line-height:1.2;margin-bottom:12px}
+h1 span{color:var(--green)}
+.sub{font-size:15px;color:var(--muted);margin-bottom:32px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px}
+.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:36px 20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px}
+.drop-zone:hover,.drop-zone.over{border-color:var(--green);background:var(--green-light)}
+.drop-icon{font-size:40px;margin-bottom:12px}
+.drop-title{font-size:16px;font-weight:600;margin-bottom:6px}
+.drop-sub{font-size:13px;color:var(--muted)}
+.formats{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.fmt-badge{background:#f0f0ec;border-radius:6px;padding:3px 10px;font-size:12px;color:var(--muted);font-weight:500}
+.file-chip{display:inline-flex;align-items:center;gap:8px;background:#f0f0ec;border-radius:8px;padding:8px 14px;font-size:13px;margin-bottom:16px}
+.file-chip button{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
+.btn{display:block;width:100%;padding:14px;background:var(--green);color:#fff;border:none;border-radius:12px;font-family:'Golos Text',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--green-dark)}
+.btn:disabled{background:#ccc;cursor:not-allowed}
+.btn-outline{background:none;border:1.5px solid var(--border);color:var(--text);padding:10px 18px;border-radius:10px;font-family:'Golos Text',sans-serif;font-size:14px;cursor:pointer}
+.btn-outline:hover{border-color:var(--green);color:var(--green)}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.error{background:var(--red-light);border:1px solid #F7C1C1;border-radius:10px;padding:12px 16px;color:var(--red-dark);font-size:14px;margin-bottom:14px}
+.hidden{display:none!important}
+.loading{text-align:center;padding:40px;color:var(--muted)}
+.spin{display:inline-block;width:32px;height:32px;border:3px solid #e0e0e0;border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.metric{background:#f8f7f4;border-radius:12px;padding:14px}
+.metric-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.metric-value{font-size:clamp(15px,3vw,21px);font-weight:600}
+.positive{color:var(--green-dark)}.negative{color:var(--red-dark)}
+.section-title{font-size:15px;font-weight:600;margin-bottom:14px}
+.rating-wrap{display:flex;align-items:center;gap:16px;padding:16px;background:#f8f7f4;border-radius:12px}
+.rating-circle{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0}
+.cat-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}
+.cat-row:last-child{border-bottom:none}
+.cat-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cat-name{flex:1;text-transform:capitalize}
+.cat-amt{font-weight:600;min-width:95px;text-align:right}
+.cat-pct{color:var(--muted);min-width:38px;text-align:right;font-size:13px}
+.hole-item{padding:11px 0;border-bottom:1px solid var(--border)}
+.hole-item:last-child{border-bottom:none}
+.hole-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.hole-cat{font-size:14px;font-weight:600;text-transform:capitalize}
+.hole-badge{background:var(--red-light);color:var(--red-dark);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.hole-bar-bg{height:6px;background:#f0f0ec;border-radius:3px;margin-bottom:5px}
+.hole-bar-fill{height:100%;border-radius:3px;background:var(--red)}
+.hole-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.rec-item{padding:11px 14px;border-left:3px solid var(--green);background:var(--green-light);border-radius:0 10px 10px 0;font-size:14px;line-height:1.5;margin-bottom:8px}
+.rec-item.warn{border-left-color:var(--amber);background:var(--amber-light)}
+.rec-item.danger{border-left-color:var(--red);background:var(--red-light)}
+.chart-wrap{position:relative;height:210px;margin-bottom:14px}
+.header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.result-title{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700}
+.period-badge{background:var(--green-light);color:var(--green-dark);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.cta-card{background:linear-gradient(135deg,#0F6E56,#1D9E75);border-radius:16px;padding:28px;margin-bottom:16px;color:#fff;text-align:center}
+.cta-title{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;margin-bottom:10px}
+.cta-sub{font-size:14px;opacity:.9;line-height:1.6;margin-bottom:20px}
+.cta-btn{display:inline-block;padding:14px 28px;background:#fff;color:var(--green-dark);border:none;border-radius:12px;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;text-align:center}
+.feature{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.feature-icon{font-size:22px;margin-bottom:6px}
+.feature-text{font-size:12px;color:var(--muted)}
+@media(max-width:480px){.metrics{grid-template-columns:1fr}.cat-amt{min-width:80px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo-bar">
+    <div class="logo">💰 Финансовая диагностика</div>
+    <div class="logo-sub">by Светлана Боронцоева</div>
+  </div>
+
+  <!-- ЗАГРУЗКА -->
+  <div id="screen-upload">
+    <h1>Узнайте, куда <span>уходят</span> ваши деньги</h1>
+    <p class="sub">Загрузите выписку из банка — бесплатно покажем куда утекают деньги, посчитаем финансовый рейтинг и дадим первые рекомендации.</p>
+    <div class="card">
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div class="drop-icon">📂</div>
+        <div class="drop-title">Перетащите файл или нажмите</div>
+        <div class="drop-sub">Тбанк, Сбербанк и другие банки</div>
+        <div class="formats">
+          <span class="fmt-badge">PDF</span>
+          <span class="fmt-badge">CSV</span>
+          <span class="fmt-badge">XLSX</span>
+        </div>
+        <input type="file" id="fileInput" accept=".pdf,.csv,.xlsx,.xls" style="display:none">
+      </div>
+      <div id="fileBadge" class="file-chip hidden">📄 <span id="fileName"></span><button onclick="clearFile()">×</button></div>
+      <div id="errorBox" class="error hidden"></div>
+      <button class="btn" id="analyzeBtn" onclick="startAnalysis()" disabled>Анализировать выписку</button>
+      <p class="note">Файл не отправляется на сервер — всё обрабатывается в вашем браузере</p>
+    </div>
+    <div class="features">
+      <div class="feature"><div class="feature-icon">🔍</div><div class="feature-text">Авто-категоризация расходов</div></div>
+      <div class="feature"><div class="feature-icon">⭐</div><div class="feature-text">Финансовый рейтинг</div></div>
+      <div class="feature"><div class="feature-icon">⚠️</div><div class="feature-text">Поиск утечек</div></div>
+      <div class="feature"><div class="feature-icon">💡</div><div class="feature-text">Рекомендации</div></div>
+    </div>
+  </div>
+
+  <!-- ЗАГРУЗКА -->
+  <div id="screen-loading" class="hidden">
+    <div class="loading"><div class="spin"></div><div id="loadingText" style="font-size:14px;margin-top:8px">Читаем файл...</div></div>
+  </div>
+
+  <!-- РЕЗУЛЬТАТ -->
+  <div id="screen-result" class="hidden">
+    <div class="header-row">
+      <div class="result-title">📊 Ваша диагностика</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="period-badge" id="r-period"></span>
+        <button class="btn-outline" onclick="resetUpload()">← Новый файл</button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Доходы</div><div class="metric-value positive" id="r-income">—</div></div>
+      <div class="metric"><div class="metric-label">Расходы</div><div class="metric-value negative" id="r-expense">—</div></div>
+      <div class="metric"><div class="metric-label">Остаток</div><div class="metric-value" id="r-balance">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">⭐ Финансовый рейтинг</div>
+      <div class="rating-wrap">
+        <div class="rating-circle" id="r-circle"></div>
+        <div><div style="font-size:12px;color:var(--muted);margin-bottom:4px">из 100 баллов</div><div style="font-size:14px;line-height:1.5" id="r-desc"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📈 Расходы по категориям</div>
+      <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+      <div id="r-cats"></div>
+    </div>
+
+    <div class="card"><div class="section-title">⚠️ Финансовые утечки</div><div id="r-holes"></div></div>
+    <div class="card"><div class="section-title">💡 Рекомендации</div><div id="r-recs"></div></div>
+
+    <!-- CTA -->
+    <div class="cta-card">
+      <div class="cta-title">Хотите исправить ситуацию?</div>
+      <div class="cta-sub">Диагностика показала вашу точку А. На разборе с наставником составим план как выйти в плюс, закрыть долги и начать накапливать капитал.</div>
+      <button class="cta-btn" id="mentorBtn">Записаться на разбор →</button>
+    </div>
+
+    <div class="card" style="text-align:center;padding:20px">
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">Хотите больше инструментов?</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px">На курсе доступны: трекер капитала, финансовые цели и план на 90 дней</div>
+      <button class="btn" id="courseBtn" style="max-width:300px;margin:0 auto">Узнать о курсе</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const MENTOR_LINK='https://t.me/Svetlana_Borontsoeva';
+document.getElementById('mentorBtn').onclick=()=>window.open(MENTOR_LINK,'_blank');
+document.getElementById('courseBtn').onclick=()=>window.open(MENTOR_LINK,'_blank');
+
+const LIMITS={продукты:30000,транспорт:10000,развлечения:15000,аренда:50000,связь:3000,здравоохранение:10000,одежда:10000,остальное:20000};
+const PALETTE=['#1D9E75','#378ADD','#EF9F27','#E24B4A','#7F77DD','#D4537E','#639922','#BA7517','#0F6E56','#5C95DD'];
+const SKIP_KW=['инвесткопилка','пополнение инвесткопилки','пополнения копилки'];
+const KW={
+  продукты:['пятерочка','пятёрочка','magnit','pyaterochka','pyaterochk','spar','ermolino','sp_ovoshhi','ovoshhifrukty','dostavka iz','vkusvill','frukt siti','фруктсити','ulybka radugi','улыбка','dixy','krasnoe','globus','supermarket','produkty','продукты','ryba moya','frukt'],
+  транспорт:['mos.transport','strelkacard','avtolajn','yandex*go','такси','uber'],
+  развлечения:['ivi.ru','ivi','osteriamario','vv 562','vv_7102','lovit','yandex*plus','netflix','кино'],
+  аренда:['oplata uslug mos','mos.ru'],
+  связь:['mbank.mts','mantavpnbot','oto*telegram','билайн','мегафон','tele2'],
+  здравоохранение:['gorzdrav','apteka','vita apteka','аптека','горздрав'],
+  одежда:['odezhda','ozon','ym *ozon','wildberries'],
+  переводы:['внутренний перевод','внешний перевод','внешний банковский','регулярный платеж','банковский перевод'],
+};
+
+function categorize(desc){const d=desc.toLowerCase();for(const[cat,kws]of Object.entries(KW)){if(kws.some(k=>d.includes(k)))return cat}return 'остальное'}
+let fileData=null,pieInst=null;
+const fi=document.getElementById('fileInput'),dz=document.getElementById('dropZone');
+fi.addEventListener('change',e=>{if(e.target.files[0])handleFile(e.target.files[0])});
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+function handleFile(f){const ext=f.name.split('.').pop().toLowerCase();if(!['pdf','csv','xlsx','xls'].includes(ext)){showErr('Поддерживаются PDF, CSV, XLSX, XLS');return}fileData=f;document.getElementById('fileName').textContent=f.name;document.getElementById('fileBadge').classList.remove('hidden');document.getElementById('analyzeBtn').disabled=false;document.getElementById('errorBox').classList.add('hidden')}
+function clearFile(){fileData=null;fi.value='';document.getElementById('fileBadge').classList.add('hidden');document.getElementById('analyzeBtn').disabled=true}
+function showErr(msg){const b=document.getElementById('errorBox');b.textContent='⚠ '+msg;b.classList.remove('hidden')}
+function setLoading(t){document.getElementById('loadingText').textContent=t}
+function showScreen(id){['screen-upload','screen-loading','screen-result'].forEach(s=>document.getElementById(s).classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+function resetUpload(){clearFile();showScreen('screen-upload')}
+function startAnalysis(){if(!fileData)return;showScreen('screen-loading');const ext=fileData.name.split('.').pop().toLowerCase();if(ext==='pdf')parsePDF(fileData);else parseExcel(fileData)}
+
+async function parsePDF(file){
+  try{
+    setLoading('Загружаем PDF...');
+    const buf=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    setLoading(`Читаем ${pdf.numPages} страниц...`);
+    let inc=0,exp=0,cats={},txCount=0,period='';
+    for(let p=1;p<=pdf.numPages;p++){
+      const page=await pdf.getPage(p);
+      const content=await page.getTextContent();
+      const byY={};
+      content.items.forEach(item=>{const y=Math.round(item.transform[5]);if(!byY[y])byY[y]=[];byY[y].push({x:Math.round(item.transform[4]),t:item.str})});
+      const lines=Object.keys(byY).map(Number).sort((a,b)=>b-a).map(y=>byY[y].sort((a,b)=>a.x-b.x).map(i=>i.t).join(' ').trim()).filter(l=>l);
+      if(p===1){const pm=lines.join(' ').match(/за период с\s+([\d.]+)\s+по\s+([\d.]+)/i);if(pm)period=pm[1]+' — '+pm[2]}
+      for(let i=0;i<lines.length;i++){
+        const m=lines[i].match(/^(\d{2}\.\d{2}\.\d{4})\s+(\d{2}\.\d{2}\.\d{4})\s+([+-][\d\s]+[.,]\d{2})\s*₽\s+([+-][\d\s]+[.,]\d{2})\s*₽\s+(.+?)(?:\s+(\d{4}))?\s*$/);
+        if(!m)continue;
+        const amt=parseFloat(m[4].replace(/\s/g,'').replace(',','.'));
+        if(isNaN(amt)||amt===0)continue;
+        let desc=m[5].trim();
+        if(!m[6]&&i+1<lines.length){const nx=lines[i+1];if(nx&&!nx.match(/^\d{2}\.\d{2}/)&&!nx.includes('₽')&&!nx.includes('Пополнения')){desc+=' '+nx.replace(/\s+\d{4}\s*$/,'').trim();i++}}
+        if(SKIP_KW.some(k=>desc.toLowerCase().includes(k)))continue;
+        txCount++;
+        if(amt>0)inc+=amt;else{exp+=Math.abs(amt);const c=categorize(desc);cats[c]=(cats[c]||0)+Math.abs(amt)}
+      }
+    }
+    if(txCount===0){showScreen('screen-upload');showErr('Не удалось распознать транзакции. Попробуйте CSV или XLSX.');return}
+    render(inc,exp,cats,period,txCount);
+  }catch(err){showScreen('screen-upload');showErr('Ошибка PDF: '+err.message)}
+}
+
+function parseExcel(file){
+  setLoading('Читаем файл...');
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+      if(rows.length<2){showScreen('screen-upload');showErr('Файл пустой');return}
+      const hdr=rows[0].map(c=>String(c).toLowerCase().trim());
+      let ai=-1,di=-1;
+      hdr.forEach((h,i)=>{if(ai<0&&['сумма','amount','sum','руб'].some(k=>h.includes(k)))ai=i;if(di<0&&['описание','назначение','description','получатель','контрагент'].some(k=>h.includes(k)))di=i});
+      if(ai<0){for(let i=0;i<hdr.length;i++){const vs=rows.slice(1,15).map(r=>parseFloat(String(r[i]).replace(/[^0-9.,-]/g,'').replace(',','.')));if(vs.filter(v=>!isNaN(v)&&v!==0).length>4){ai=i;break}}}
+      if(ai<0){showScreen('screen-upload');showErr('Не найдена колонка с суммой');return}
+      let inc=0,exp=0;const cats={};let cnt=0;
+      rows.slice(1).forEach(row=>{
+        const amt=parseFloat(String(row[ai]||'').replace(/\s/g,'').replace(',','.').replace(/[^0-9.,-]/g,''));
+        if(isNaN(amt)||amt===0)return;
+        const desc=di>=0?String(row[di]||''):'';
+        if(SKIP_KW.some(k=>desc.toLowerCase().includes(k)))return;
+        cnt++;
+        if(amt>0)inc+=amt;else{exp+=Math.abs(amt);const c=categorize(desc);cats[c]=(cats[c]||0)+Math.abs(amt)}
+      });
+      if(cnt===0){showScreen('screen-upload');showErr('Транзакции не найдены');return}
+      render(inc,exp,cats,'',cnt);
+    }catch(err){showScreen('screen-upload');showErr('Ошибка: '+err.message)}
+  };
+  r.readAsArrayBuffer(file);
+}
+
+function render(inc,exp,cats,period,cnt){
+  const bal=inc-exp,sr=inc>0?bal/inc:0;
+  const dc={...cats};delete dc['переводы'];
+  const de=Object.values(dc).reduce((a,b)=>a+b,0);
+  document.getElementById('r-period').textContent=period||cnt+' транзакций';
+  document.getElementById('r-income').textContent='+'+fmt(inc);
+  document.getElementById('r-expense').textContent='-'+fmt(exp);
+  const bel=document.getElementById('r-balance');
+  bel.textContent=(bal>=0?'+':'')+fmt(bal);
+  bel.className='metric-value '+(bal>=0?'positive':'negative');
+  const holes=Object.entries(dc).filter(([c,v])=>v>(LIMITS[c]||20000));
+  let score=50;
+  if(sr>=0.3)score=95;else if(sr>=0.2)score=80;else if(sr>=0.1)score=65;else if(sr>=0)score=45;else score=20;
+  score=Math.max(10,score-holes.length*8);
+  let rc,rb,rd;
+  if(score>=80){rc='#085041';rb='#9FE1CB';rd='Отлично! Финансы под контролем.'}
+  else if(score>=60){rc='#0C447C';rb='#B5D4F4';rd='Хорошо. Есть небольшие утечки, но основа крепкая.'}
+  else if(score>=40){rc='#633806';rb='#FAC775';rd='Средне. Нужно разобраться с утечками и повысить норму сбережений.'}
+  else{rc='#791F1F';rb='#F7C1C1';rd='Требует внимания. Расходы превышают доходы.'}
+  const circ=document.getElementById('r-circle');
+  circ.textContent=score;circ.style.background=rb;circ.style.color=rc;
+  document.getElementById('r-desc').textContent=rd;
+  const sorted=Object.entries(dc).sort((a,b)=>b[1]-a[1]);
+  if(pieInst)pieInst.destroy();
+  pieInst=new Chart(document.getElementById('pieChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:sorted.map(([c])=>c),datasets:[{data:sorted.map(([,v])=>Math.round(v)),backgroundColor:PALETTE,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:12},padding:10}},tooltip:{callbacks:{label:c=>' '+c.parsed.toLocaleString('ru-RU')+' ₽'}}}}
+  });
+  document.getElementById('r-cats').innerHTML=sorted.map(([cat,amt],i)=>`<div class="cat-row"><div class="cat-dot" style="background:${PALETTE[i%PALETTE.length]}"></div><div class="cat-name">${cat}</div><div class="cat-amt">${fmt(amt)}</div><div class="cat-pct">${de>0?Math.round(amt/de*100):0}%</div></div>`).join('');
+  document.getElementById('r-holes').innerHTML=!holes.length?'<div class="rec-item">✅ Все категории в пределах нормы</div>':holes.sort((a,b)=>b[1]-a[1]).map(([cat,spent])=>{const lim=LIMITS[cat]||20000;const over=spent-lim;const pct=Math.min(100,Math.round(spent/lim*100));return`<div class="hole-item"><div class="hole-top"><div class="hole-cat">${cat}</div><div class="hole-badge">+${fmt(over)}</div></div><div class="hole-bar-bg"><div class="hole-bar-fill" style="width:${pct}%"></div></div><div class="hole-meta"><span>Потрачено: ${fmt(spent)}</span><span>Лимит: ${fmt(lim)}</span></div></div>`}).join('');
+  const recs=[];
+  if(bal<0)recs.push({t:'danger',m:`🚨 Вы в минусе на ${fmt(Math.abs(bal))}. Срочно сокращайте расходы.`});
+  else if(sr>=0.3)recs.push({t:'',m:`✅ Откладываете ${Math.round(sr*100)}% дохода (${fmt(bal)}). Направьте в инвестиции.`});
+  else if(sr>=0.1)recs.push({t:'',m:`👍 Норма сбережений ${Math.round(sr*100)}%. Цель — 20-30%.`});
+  else recs.push({t:'warn',m:`⚠️ Норма сбережений ${Math.round(sr*100)}%. Найдите где сокращать.`});
+  holes.forEach(([cat,spent])=>{const lim=LIMITS[cat]||20000;const over=spent-lim;const pct=Math.round(over/lim*100);if(pct>20)recs.push({t:'danger',m:`⚠️ Срочно сократите «${cat}» на ${fmt(over)} — перерасход ${pct}%.`});else recs.push({t:'warn',m:`📌 Пересмотрите «${cat}» — перерасход ${pct}%.`})});
+  if(!holes.length&&bal>=0)recs.push({t:'',m:'💪 Отличная финансовая дисциплина!'});
+  document.getElementById('r-recs').innerHTML=recs.map(r=>`<div class="rec-item ${r.t}">${r.m}</div>`).join('');
+  showScreen('screen-result');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function fmt(n){return Math.round(n).toLocaleString('ru-RU')+' ₽'}
+</script>
+</body>
+</html>
